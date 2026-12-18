@@ -1,0 +1,184 @@
+{
+  "name": "Support Request Notifier",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Submit a Support Request",
+        "formDescription": "Let us know whats wrong and how urgent it is.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Describe the issue",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "is this urgent?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b790922c-1895-4766-8e1d-7e349b26204d",
+      "name": "On form submission",
+      "webhookId": "e4dc1be1-9541-4333-8eb1-70b56a2424fe"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "541e803e-aa7b-4de9-93b3-cc15a30dbe61",
+              "leftValue": "={{ $json['is this urgent?'] }}",
+              "rightValue": "Yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "42696cac-6df9-4676-a90d-4688195c874e",
+      "name": "Is this urgent"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        448,
+        96
+      ],
+      "id": "2f66d787-ba23-48de-a1e0-35e34e70c3f1",
+      "name": "Not Urgent"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "1511255795474628638",
+          "mode": "list",
+          "cachedResultName": "Personal-Hub",
+          "cachedResultUrl": "https://discord.com/channels/1511255795474628638"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "1511255796632256543",
+          "mode": "list",
+          "cachedResultName": "general",
+          "cachedResultUrl": "https://discord.com/channels/1511255795474628638/1511255796632256543"
+        },
+        "content": "=Urgent Support Request:\nIssue: {{ $json['Describe the issue'] }}\nUrgent: {{ $json['is this urgent?'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -112
+      ],
+      "id": "590edf9d-aa3d-47a7-bd6c-7520cabd4dd5",
+      "name": "Send a message",
+      "webhookId": "97510207-0699-459a-beda-babc75a4ef7a",
+      "credentials": {
+        "discordOAuth2Api": {
+          "id": "OVqubJxOv9mfGUTU",
+          "name": "Discord account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Describe the issue": "test",
+          "is this urgent?": "Yes",
+          "submittedAt": "2026-12-16T14:38:41.339+02:00",
+          "formMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Is this urgent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is this urgent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not Urgent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7bfc01e5-5bc5-4f14-8d54-99302b7e9d98",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d5b7fbeb12ccf4ded1eb05ecacd7b61bf1bc30ee7f2ee589b2b3787c0fae037a"
+  },
+  "nodeGroups": [],
+  "id": "dlhd0TQDY5cXXXaV",
+  "tags": []
+}
