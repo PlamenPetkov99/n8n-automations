@@ -1,0 +1,151 @@
+{
+  "name": "Workflow for reading the latest emails",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4f1ca608-8f67-4774-b245-c004d15f695b",
+      "name": "When chat message received",
+      "webhookId": "84c99b36-3f74-4bd4-91b5-2a75e2192428"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d8e5bd4f-5515-43d2-816d-efdf8e7a3d9c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        96,
+        208
+      ],
+      "id": "9fd5628a-7270-458d-b98c-91d7782c1652",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "ph128d9OZi2JzUX6",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "efaf99d3-5f16-4c92-b0e1-fd4189e4c091",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "filters": {
+          "receivedAfter": "={{ $now.minus(1,'day') }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        176
+      ],
+      "id": "6887de5e-f09b-43e6-8561-27a91929edd7",
+      "name": "Get many messages in Gmail",
+      "webhookId": "6eaadacf-81ad-45ea-8061-ec6123305e52",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8FcpE7p0nYiFhVeh",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "66dec1d6-e0e1-4a2f-8b9d-6d261baacfeb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d5b7fbeb12ccf4ded1eb05ecacd7b61bf1bc30ee7f2ee589b2b3787c0fae037a"
+  },
+  "nodeGroups": [],
+  "id": "CrP9FhqiPYQA8ACk",
+  "tags": []
+}
