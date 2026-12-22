@@ -1,0 +1,111 @@
+Equity Portfolio Rebalancer (n8n + AI Agent)
+=============================================
+
+Overview
+--------
+An n8n workflow built around an AI agent (Claude) that reads a stock portfolio
+from Google Sheets, pulls the latest market prices, and works out which trades
+would bring the portfolio to a target allocation. You describe the target in
+plain English, for example "Ensure the portfolio is 60% equity and 40% fixed
+income". The agent records its proposed trades in the sheet, checks the result,
+and sends you a summary by email and push notification.
+
+The agent only proposes trades. It never places real orders.
+
+Features
+--------
+1. Plain-English instructions: an n8n form collects your rebalancing goal.
+2. Google Sheets integration: the agent reads your current holdings (ticker,
+   quantity, equity/fixed-income split) and writes the results back.
+3. Live market data: the agent gets the latest end-of-day price for each
+   ticker from Marketstack and updates the sheet.
+4. AI rebalancing: the agent calculates new quantities for each position and
+   writes them to the sheet.
+5. Self-checking: the agent reads the sheet again and keeps adjusting until the
+   allocation is within 5% of the target.
+6. Notifications: the agent emails a summary of the proposed trades through
+   Gmail and sends a short push notification through Pushover.
+
+How it works
+------------
+  Form submission
+        |
+        v
+  AI Agent (Claude Sonnet)  <-- tools:
+        |   - Google Sheets: read portfolio
+        |   - Marketstack: get latest prices
+        |   - Google Sheets: update prices
+        |   - Google Sheets: write new quantities
+        |   - Gmail: send trade summary
+        |   - Pushover: send push notification
+        v
+  Sheet updated, plus email and push notification
+
+The agent's steps:
+  1. Read the current portfolio from the sheet.
+  2. Fetch the latest price for every position.
+  3. Write the prices back to the sheet.
+  4. Work out the trades needed to meet the target.
+  5. Write the new quantities to the sheet.
+  6. Read the sheet again to check the allocation.
+  7. Adjust and repeat until the allocation is within 5% of the target
+     (at most 30 agent iterations).
+  8. Email the proposed trades.
+  9. Send a short push notification.
+
+Built-in rules:
+  - Use only real tool data. Never make up prices or values.
+  - Propose trades only. Never execute them.
+  - Send one email and one notification per run.
+  - If a tool fails and the task can't be finished, report the error instead
+    of claiming success.
+
+Spreadsheet layout
+------------------
+  Ticker | Quantity | Equity ratio | Fixed income ratio | Price | Total Value |
+  New Quantity After Rebalancing | New Total Value
+
+  - Equity ratio and Fixed income ratio give each holding's split between the
+    two asset classes (e.g. AOR is 0.6 equity and 0.4 fixed income).
+  - The agent writes Price and New Quantity After Rebalancing.
+  - The sheet's formulas calculate the totals and the equity and fixed-income
+    percentages.
+
+Example run
+-----------
+Instruction: "Ensure the portfolio is 60% equity and 40% fixed income"
+
+  Ticker   Qty   Price    Value     New Qty   New Value
+  SPY      2     731.48   1462.96   1.2648     925.18
+  BND      2      70.72    141.44   9.6046     679.24
+  AOR      2      66.79    133.58   2          133.58
+  AOA      2      93.71    187.42   2          187.42
+  -----------------------------------------------------
+  TOTAL                   1925.40             1925.41
+
+                      Before     After
+  Equity              87.9%      60.0%
+  Fixed income        12.1%      40.0%
+
+The agent sold part of the SPY position (pure equity) and bought more BND
+(pure fixed income). This moved the portfolio from 87.9% / 12.1% to exactly
+60% / 40%, and the total value stayed the same.
+
+Tech stack
+----------
+  - n8n: form trigger, AI Agent node
+  - Anthropic Claude Sonnet: the language model
+  - Google Sheets: portfolio storage
+  - Marketstack: end-of-day market data
+  - Gmail: trade summary email
+  - Pushover: mobile push notifications
+
+Setup
+-----
+  1. Import "Equity Portfolio Rebalancer Automation.json" into n8n.
+  2. Add credentials for Anthropic, Google Sheets, Gmail, Marketstack and
+     Pushover.
+  3. Point the Google Sheets nodes at your own copy of the portfolio sheet,
+     using the column layout above.
+  4. Set your own email recipient and Pushover user key.
+  5. Open the form URL, enter your rebalancing instruction and submit.
